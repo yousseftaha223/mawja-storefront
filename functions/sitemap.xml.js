@@ -1,5 +1,5 @@
 /* GET /sitemap.xml  Built from the live catalog so every product page is listed. */
-import { SITE, loadCatalog } from "./_lib/seo.js";
+import { SITE, hostHeaders, loadCatalog } from "./_lib/seo.js";
 
 export async function onRequestGet({ env, request }) {
   const catalog = await loadCatalog(env, request.url);
@@ -20,6 +20,6 @@ ${urls.map((u) => `  <url><loc>${u.loc}</loc>${lastmod ? `<lastmod>${lastmod}</l
 </urlset>
 `;
   return new Response(xml, {
-    headers: { "Content-Type": "application/xml; charset=utf-8", "Cache-Control": "public, max-age=0, must-revalidate" },
+    headers: { "Content-Type": "application/xml; charset=utf-8", "Cache-Control": "public, max-age=0, must-revalidate", ...hostHeaders(request.url) },
   });
 }

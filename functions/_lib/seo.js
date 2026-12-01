@@ -100,6 +100,13 @@ export function productsFor(cat, catalog) {
   return catalog.products.filter((p) => inCat(p, cat));
 }
 
+
+/* Preview deployments must never be indexed next to the live shop. */
+export function hostHeaders(requestUrl) {
+  const host = new URL(requestUrl).hostname;
+  return host === "mawjaa.store" || host === "www.mawjaa.store" ? {} : { "X-Robots-Tag": "noindex, nofollow" };
+}
+
 export function absUrl(path) {
   return SITE + path;
 }

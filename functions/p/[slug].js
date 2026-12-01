@@ -1,7 +1,7 @@
 /* GET /p/<slug>  Server-rendered product page, Arabic, from the live catalog.
    The page is the crawlable/product-snippet version of the product; the buy flow stays in the shop (/ #product-<slug>). */
 import {
-  absUrl, BRAND, CAT_LABEL, esc, egp, inStock, layout, loadCatalog, maxPrice, minPrice,
+  absUrl, BRAND, CAT_LABEL, esc, egp, hostHeaders, inStock, layout, loadCatalog, maxPrice, minPrice,
   notFoundPage, organizationJsonLd, productsFor, sizesOf, SITE, WA, websiteJsonLd,
 } from "../_lib/seo.js";
 
@@ -10,7 +10,7 @@ const CAT_SINGLE = { men: "عطر رجالي", women: "عطر نسائي", unise
 export async function onRequestGet({ params, env, request }) {
   const catalog = await loadCatalog(env, request.url);
   const p = catalog.products.find((x) => x.slug === params.slug);
-  const headers = { "Content-Type": "text/html; charset=utf-8", "Cache-Control": "public, max-age=0, must-revalidate" };
+  const headers = { "Content-Type": "text/html; charset=utf-8", "Cache-Control": "public, max-age=0, must-revalidate", ...hostHeaders(request.url) };
   if (!p) return new Response(notFoundPage(), { status: 404, headers });
 
   const sizes = sizesOf(p);

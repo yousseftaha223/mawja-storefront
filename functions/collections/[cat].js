@@ -1,6 +1,6 @@
 /* GET /collections/<cat>  Server-rendered collection page (men, women, unisex, offers, best). */
 import {
-  absUrl, COLLECTION_TITLE, esc, egp, inStock, layout, loadCatalog, minPrice,
+  absUrl, COLLECTION_TITLE, esc, egp, hostHeaders, inStock, layout, loadCatalog, minPrice,
   notFoundPage, organizationJsonLd, productsFor, SITE, websiteJsonLd,
 } from "../_lib/seo.js";
 
@@ -14,7 +14,7 @@ const INTRO = {
 
 export async function onRequestGet({ params, env, request }) {
   const cat = params.cat;
-  const headers = { "Content-Type": "text/html; charset=utf-8", "Cache-Control": "public, max-age=0, must-revalidate" };
+  const headers = { "Content-Type": "text/html; charset=utf-8", "Cache-Control": "public, max-age=0, must-revalidate", ...hostHeaders(request.url) };
   if (!COLLECTION_TITLE[cat]) return new Response(notFoundPage(), { status: 404, headers });
 
   const catalog = await loadCatalog(env, request.url);
