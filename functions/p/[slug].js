@@ -68,9 +68,9 @@ export async function onRequestGet({ params, env, request }) {
       <li>شحن مجاني للطلبات من 900 ج.م وأكثر</li>
       <li>الأسعار المعروضة نهائية</li>
     </ul>
+    ${p.notesAr ? `<section class="notes"><h2>عن العطر</h2><p>${esc(p.notesAr)}</p></section>` : ""}
   </div>
 </article>
-${p.notesAr ? `<section class="notes"><h2>عن العطر</h2><p>${esc(p.notesAr)}</p></section>` : ""}
 ${relatedHtml}
 `;
 

@@ -122,6 +122,7 @@ h2{font-size:21px;margin:34px 0 12px;color:var(--ivory);font-weight:600}
 .ref{color:rgba(231,213,187,.8);margin:0 0 18px;font-size:15px}
 .p{display:grid;grid-template-columns:1fr 1fr;gap:28px;align-items:start}
 .gal img{border-radius:6px;background:#0d3b50;width:100%;height:auto}
+@media (min-width:761px){.gal{max-width:480px}}
 .gal img+img{margin-top:10px}
 .prices{width:100%;border-collapse:collapse;margin:0 0 18px;font-size:16px}
 .prices th,.prices td{text-align:right;padding:9px 0;border-bottom:1px solid var(--line)}
