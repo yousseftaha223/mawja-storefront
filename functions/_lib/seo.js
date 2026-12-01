@@ -107,6 +107,17 @@ export function hostHeaders(requestUrl) {
   return host === "mawjaa.store" || host === "www.mawjaa.store" ? {} : { "X-Robots-Tag": "noindex, nofollow" };
 }
 
+/* Ingredient/notes copy the user has disputed and has not yet corrected.
+   Hunter: on 30 Nov 2026 he said the vanilla/praline/spice wording is wrong ("في برتقال وسب وفانيلة") and did not give the
+   exact corrected notes, so the Hunter page and its generated metadata carry no note wording until he does.
+   The catalog entry itself is left untouched. */
+const NOTES_DISPUTED = { hunter: true };
+
+export function notesFor(p) {
+  if (!p || NOTES_DISPUTED[p.slug]) return "";
+  return p.notesAr || "";
+}
+
 export function absUrl(path) {
   return SITE + path;
 }

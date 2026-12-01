@@ -2,7 +2,7 @@
    The page is the crawlable/product-snippet version of the product; the buy flow stays in the shop (/ #product-<slug>). */
 import {
   absUrl, BRAND, CAT_LABEL, esc, egp, hostHeaders, inStock, layout, loadCatalog, maxPrice, minPrice,
-  notFoundPage, organizationJsonLd, productsFor, sizesOf, SITE, WA, websiteJsonLd,
+  notFoundPage, notesFor, organizationJsonLd, productsFor, sizesOf, SITE, WA, websiteJsonLd,
 } from "../_lib/seo.js";
 
 const CAT_SINGLE = { men: "عطر رجالي", women: "عطر نسائي", unisex: "عطر للجنسين" };
@@ -24,7 +24,8 @@ export async function onRequestGet({ params, env, request }) {
   const catLabel = CAT_LABEL[p.cat] || "عطور";
 
   const title = `${p.name} | ${CAT_SINGLE[p.cat] || "عطر"} من موجة MAWJA`;
-  const notesShort = p.notesAr ? p.notesAr.replace(/\s+/g, " ").slice(0, 110).trim() : "";
+  const notes = notesFor(p);
+  const notesShort = notes ? notes.replace(/\s+/g, " ").slice(0, 110).trim() : "";
   const baseDesc = `${p.name} من موجة MAWJA — أحجام ${sizes.map((s) => s + " مل").join(" و")}، من ${egp(lo)}، دفع كاش عند الاستلام وتوصيل لكل محافظات مصر.`;
   const room = 158 - baseDesc.length - 1;
   const description = baseDesc + (notesShort && room > 25 ? " " + (notesShort.length > room ? notesShort.slice(0, room - 1).trim() + "…" : notesShort) : "");
@@ -68,7 +69,7 @@ export async function onRequestGet({ params, env, request }) {
       <li>شحن مجاني للطلبات من 900 ج.م وأكثر</li>
       <li>الأسعار المعروضة نهائية</li>
     </ul>
-    ${p.notesAr ? `<section class="notes"><h2>عن العطر</h2><p>${esc(p.notesAr)}</p></section>` : ""}
+    ${notes ? `<section class="notes"><h2>عن العطر</h2><p>${esc(notes)}</p></section>` : ""}
   </div>
 </article>
 ${relatedHtml}
@@ -80,7 +81,7 @@ ${relatedHtml}
       "@type": "Product",
       name: p.name,
       image: [img, img2],
-      description: p.notesAr || `${p.name} — ${catLabel} من موجة MAWJA بأحجام ${sizes.join(" و ")} مل.`,
+      description: notes || `${p.name} — ${catLabel} من موجة MAWJA بأحجام ${sizes.join(" و ")} مل.`,
       brand: { "@type": "Brand", name: BRAND },
       sku: p.slug,
       category: catLabel,
