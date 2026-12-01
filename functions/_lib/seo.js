@@ -54,8 +54,9 @@ function normalize(raw) {
       for (const s of SIZES) {
         const v = p.prices[String(s)] || p.prices[s];
         if (v && typeof v.now === "number") {
-          prices[s] = { now: v.now, before: typeof v.before === "number" && v.before > v.now ? v.before : null };
-          available[s] = !(p.available && (p.available[String(s)] === false || p.available[s] === false));
+          const avail = !(p.available && (p.available[String(s)] === false || p.available[s] === false));
+          prices[s] = { now: v.now, before: typeof v.before === "number" && v.before > v.now ? v.before : null, available: avail };
+          available[s] = avail;
         }
       }
       return {
@@ -82,9 +83,13 @@ function normalize(raw) {
 
 export const inCat = (p, c) => p.cat === c || (Array.isArray(p.cats) && p.cats.includes(c));
 export const sizesOf = (p) => SIZES.filter((s) => p.prices[s]);
-export const inStock = (p) => sizesOf(p).some((s) => p.available[s]);
-export const minPrice = (p) => Math.min(...sizesOf(p).map((s) => p.prices[s].now));
-export const maxPrice = (p) => Math.max(...sizesOf(p).map((s) => p.prices[s].now));
+export const inStock = (p) => sizesOf(p).some((s) => p.prices[s].available);
+const pricedSizes = (p) => {
+  const avail = sizesOf(p).filter((s) => p.prices[s].available);
+  return avail.length ? avail : sizesOf(p);
+};
+export const minPrice = (p) => Math.min(...pricedSizes(p).map((s) => p.prices[s].now));
+export const maxPrice = (p) => Math.max(...pricedSizes(p).map((s) => p.prices[s].now));
 
 export function productsFor(cat, catalog) {
   if (cat === "offers") {

@@ -1,7 +1,0 @@
-User-agent: *
-Allow: /
-Disallow: /admin
-Disallow: /api/
-Disallow: /site-data/
-
-Sitemap: https://mawjaa.store/sitemap.xml
