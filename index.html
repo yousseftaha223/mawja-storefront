@@ -330,6 +330,18 @@ button{background:none;border:0;padding:0;cursor:pointer}
 .pp .price b.soldout{font-size:24px;font-weight:600}
 .pc .pr .now.soldout{font-size:17px;font-weight:600}
 .pc .pr .now{font-size:18px;font-weight:600}
+.rs{display:inline-flex;align-items:center;justify-content:center;gap:8px;margin-top:12px;padding:11px 18px;border:1px solid #25D366;border-radius:4px;color:#25D366;font-size:15px;font-weight:600;direction:rtl;font-family:inherit;cursor:pointer;transition:background .2s}
+.rs:hover{background:rgba(37,211,102,.12)}
+.rs svg{width:20px;height:20px;flex:none}
+.pc .rs{display:flex;width:100%;min-height:40px;padding:8px;font-size:13px}
+.pc .rs svg{width:17px;height:17px}
+.pp .rs{margin-top:16px}
+.qb{display:flex;align-items:center;justify-content:center;width:100%;min-height:36px;margin-top:8px;border:1px solid var(--sand);border-radius:4px;background:transparent;color:var(--sand);font-family:inherit;font-size:13px;font-weight:500;cursor:pointer;transition:background .2s,color .2s}
+.qb:hover{background:var(--sand);color:var(--ocean)}
+.buyrow .btn.bn{flex:0 1 auto;min-width:130px;min-height:52px;font-size:14px}
+.rs[hidden],.qb[hidden]{display:none!important}
+.pc .qb{min-height:40px}
+@media (max-width:640px){.pp .rs{display:flex;width:100%;min-height:48px}.buyrow .btn.bn{flex:1 1 100%;min-height:48px}}
 .navclip{overflow-x:clip}
 body:not(.ready) .foot{visibility:hidden}
 body:not(.ready) #view{min-height:100vh}
@@ -842,7 +854,7 @@ const I18N = {
     fShop: "Shop", policyLink: "Shipping & returns", policyNote: "Shipping & returns policy", fHelp: "Help", fContact: "Contact", footStatement: "Mawja is not just a perfume. It's a lifestyle.",
     ship: "Shipping policy (coming soon)", ret: "Return policy (coming soon)", priv: "Privacy policy (coming soon)", terms: "Terms and conditions (coming soon)",
     copy: "© 2026 Mawjafragrances. All Rights Reserved",
-    cur: "EGP", before: "before", now: "now", unavail: "sold out", contactUs: "Contact us", seeMore: "See more",
+    cur: "EGP", before: "before", now: "now", unavail: "sold out", buyNow: "Buy now", contactUs: "Contact us", seeMore: "See more",
     nUnisex: "Unisex", catUnisex: "Unisex fragrances", fCat: "Category", fAll: "All",
     photos: "Photos", photoN: "Photo {n}", photosNote: "This fragrance has 2 photos. Tap a thumbnail or swipe the image to switch.",
     freeShipBtn: "Free shipping", freeShipIf: "(Free shipping if your order is {n} EGP or more)", freeShipOn: "(Free shipping applied to your order)", freeShipWord: "Free", freeShipLeft: "Add {n} EGP more for free shipping (orders of {m} EGP or more)",
@@ -890,7 +902,7 @@ const I18N = {
     fShop: "تسوق", policyLink: "الشحن والاسترجاع", policyNote: "سياسة الشحن والاسترجاع", fHelp: "مساعدة", fContact: "تواصل", footStatement: "افتكر نفسك بحاجة حلوة...", 
     ship: "سياسة الشحن (قريبًا)", ret: "سياسة الاسترجاع (قريبًا)", priv: "سياسة الخصوصية (قريبًا)", terms: "الشروط والأحكام (قريبًا)",
     copy: "© 2026 Mawjafragrances. جميع الحقوق محفوظة",
-    cur: "ج.م", before: "قبل", now: "بعد", unavail: "sold out", contactUs: "تواصل معنا", seeMore: "شوف المزيد",
+    cur: "ج.م", before: "قبل", now: "بعد", unavail: "sold out", buyNow: "اشتري الآن", contactUs: "تواصل معنا", seeMore: "شوف المزيد",
     nUnisex: "للجنسين", catUnisex: "عطور للجنسين", fCat: "الفئة", fAll: "الكل",
     photos: "الصور", photoN: "الصورة {n}", photosNote: "لهذا العطر صورتان. اضغط على الصورة المصغّرة أو اسحب الصورة للتبديل.",
     freeShipBtn: "شحن مجاني", freeShipIf: "(لو الأوردر {n} ج.م أو أكتر خد شحن مجاني)", freeShipOn: "(الشحن المجاني اتطبّق على طلبك)", freeShipWord: "مجاني", freeShipLeft: "ضيف {n} ج.م كمان وخد شحن مجاني (للأوردرات {m} ج.م أو أكتر)",
@@ -958,9 +970,15 @@ const cartIds = () => cart.map(l => (l.bundle ? "bundle-winter-duo" : l.slug));
 let _vcSlug = "";
 
 
-function save(key, val) { try { localStorage.setItem(key, JSON.stringify(val)); } catch (e) {} }
+function save(key, val) { if (key === "mawja-cart" && stash) return; try { localStorage.setItem(key, JSON.stringify(val)); } catch (e) {} }
 function load(key, fb) { try { const v = JSON.parse(localStorage.getItem(key)); return v ?? fb; } catch (e) { return fb; } }
 
+const WA_PATH = "M17.472 14.382c-.297-.149-1.758-.867-2.03-.967-.273-.099-.471-.148-.67.15-.197.297-.767.966-.94 1.164-.173.199-.347.223-.644.075-.297-.15-1.255-.463-2.39-1.475-.883-.788-1.48-1.761-1.653-2.059-.173-.297-.018-.458.13-.606.134-.133.298-.347.446-.52.149-.174.198-.298.298-.497.099-.198.05-.371-.025-.52-.075-.149-.669-1.612-.916-2.207-.242-.579-.487-.5-.669-.51-.173-.008-.371-.01-.57-.01-.198 0-.52.074-.792.372-.272.297-1.04 1.016-1.04 2.479 0 1.462 1.065 2.875 1.213 3.074.149.198 2.096 3.2 5.077 4.487.709.306 1.262.489 1.694.625.712.227 1.36.195 1.871.118.571-.085 1.758-.719 2.006-1.413.248-.694.248-1.289.173-1.413-.074-.124-.272-.198-.57-.347m-5.421 7.403h-.004a9.87 9.87 0 01-5.031-1.378l-.361-.214-3.741.982.998-3.648-.235-.374a9.86 9.86 0 01-1.51-5.26c.001-5.45 4.436-9.884 9.888-9.884 2.64 0 5.122 1.03 6.988 2.898a9.825 9.825 0 012.893 6.994c-.003 5.45-4.437 9.884-9.885 9.884m8.413-18.297A11.815 11.815 0 0012.05 0C5.495 0 .16 5.335.157 11.892c0 2.096.547 4.142 1.588 5.945L.057 24l6.305-1.654a11.882 11.882 0 005.683 1.448h.005c6.554 0 11.89-5.335 11.893-11.893a11.821 11.821 0 00-3.48-8.413Z";
+// "Ask about restock" button: its text is always Arabic (never translated). The whole link opens the store's WhatsApp chat with a message that names the product.
+function restockHTML(p, hide) {
+  const msg = `السلام عليكم، عايز أسأل عن ميعاد رجوع ${p.name} (Restock)`;
+  return `<a class="rs" lang="ar" dir="rtl" data-restock="${p.slug}" href="${WA}?text=${encodeURIComponent(msg)}" target="_blank" rel="noopener noreferrer" ${hide ? "hidden" : ""}><svg viewBox="0 0 24 24" fill="currentColor" aria-hidden="true"><path d="${WA_PATH}"/></svg><span>اسأل عن الRestock</span></a>`;
+}
 const ICON_HEART = `<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" aria-hidden="true"><path d="M12 20s-7-4.4-7-10a4 4 0 0 1 7-2.6A4 4 0 0 1 19 10c0 5.6-7 10-7 10z"/></svg>`;
 const ICON_BACK = `<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M19 12H5M11 6l-6 6 6 6"/></svg>`;
 const backBtn = fb => `<div class="backrow"><button class="backbtn" type="button" data-act="goBack" data-fallback="${fb}" aria-label="${t("back")}">${ICON_BACK}</button></div>`;
@@ -1036,6 +1054,8 @@ function card(p) {
     <div class="szr" role="radiogroup" aria-label="${t("size")}">${sizeBtnsHTML(p)}</div>
     <p class="pr" data-price="${p.slug}">${cur ? priceHTML(p, cur) : `<span class="now soldout">${t("unavail")}</span>`}</p>
     <button class="qa" data-act="cadd" data-slug="${p.slug}" ${cur ? "" : "disabled"}>${t("addCart")}</button>
+    <button class="qb" data-act="cbuy" data-slug="${p.slug}" ${cur ? "" : "hidden"}>${t("buyNow")}</button>
+    ${restockHTML(p, !!cur)}
   </article>`;
 }
 // Updates one card in place (no re-render), so the image swap state is kept.
@@ -1049,6 +1069,8 @@ function updateCard(slug) {
   pr.innerHTML = cur ? priceHTML(p, cur) : `<span class="now soldout">${t("unavail")}</span>`;
   pr.classList.remove("fade"); void pr.offsetWidth; pr.classList.add("fade");
   card.querySelector(".qa").disabled = !cur;
+  const qb = card.querySelector(".qb"); if (qb) qb.hidden = !cur;
+  const rs = card.querySelector(".rs"); if (rs) rs.hidden = !!cur;
 }
 
 /* ---------- Review videos ---------- */
@@ -1242,6 +1264,7 @@ function renderProduct(slug) {
       <p class="price">${P
         ? `${P.before > P.now ? `<s>${money(P.before * pick.qty)}</s>` : ""}<b id="pPrice">${money(P.now * pick.qty)}</b>`
         : `<b class="soldout">${t("unavail")}</b>`}</p>
+      ${cur ? "" : restockHTML(p, false)}
       <div class="opt">
         <p class="opt-label">${t("size")}</p>
         <div class="szs" role="radiogroup" aria-label="${t("size")}">${szHTML}</div>
@@ -1253,6 +1276,7 @@ function renderProduct(slug) {
           <button data-act="pqty" data-d="1" aria-label="+">+</button>
         </div>
         <button class="btn btn-teal" data-act="padd" data-slug="${p.slug}" ${cur ? "" : "disabled"}>${t("addCart")}</button>
+        ${cur ? `<button class="btn btn-line bn" data-act="pbuy" data-slug="${p.slug}">${t("buyNow")}</button>` : ""}
       </div>
       <div class="acc">
         ${notesTxt ? `<details><summary>${t("notes")}</summary><p style="white-space:pre-line">${esc(notesTxt)}</p></details>` : ""}
@@ -1409,6 +1433,22 @@ function lineInfo(l) {
   if (l.bundle) return { name: BUNDLE.name, label: "Bestie · Honey 55 ml", price: BUNDLE.price, img: BUNDLE.img };
   const p = BY[l.slug];
   return { name: p.name, label: `${l.ml} ml`, price: p.prices[l.ml].now, img: p.img };
+}
+/* Buy now: checks out one item on its own. The saved cart is set aside (not wiped, not changed in storage) and put back when the
+   customer closes the cart or after the order is placed. */
+let stash = null;
+function endBuy() { if (stash) { cart = stash; stash = null; renderCounts(); } }
+function buyNow(slug, ml, qty) {
+  const p = BY[slug];
+  if (!p || !ml || !p.available[ml]) { toast(t("unavail")); return; }
+  if (!stash) stash = cart;
+  cart = [{ key: `${slug}-${ml}`, slug, ml, qty: qty || 1 }];
+  track("InitiateCheckout", { content_ids: [slug], content_type: "product", num_items: qty || 1, currency: "EGP", value: p.prices[ml].now * (qty || 1) });
+  orderDone = null; orderRef = null; waFallback = false;
+  renderCounts();
+  openCart();
+  cartStep = "checkout";
+  renderCart();
 }
 function openCart() {
   cartStep = "cart";
@@ -1620,7 +1660,8 @@ async function submitOrder() {
       waFallback = false;
       track("Purchase", { content_ids: cartIds(), content_type: "product", num_items: cart.reduce((n, l) => n + l.qty, 0), currency: "EGP", value: cartTotal() + (shipFee() || 0) }, orderRef || undefined);
       orderDone = { no: j.orderNo };
-      cart = []; save("mawja-cart", cart); renderCounts();
+      if (stash) { cart = stash; stash = null; } else cart = [];
+      save("mawja-cart", cart); renderCounts();
       orderRef = null; cartStep = "done";
       if ($("#cartOv").hidden) { $("#cartOv").hidden = false; sync(); }
     }
@@ -1749,7 +1790,7 @@ document.addEventListener("click", e => {
   if (close) {
     const ov = close.closest(".ov");
     if (ov) { ov.hidden = true; sync(); }
-    if (close.closest("#cartOv")) { cartStep = "cart"; orderDone = null; }
+    if (close.closest("#cartOv")) { cartStep = "cart"; orderDone = null; endBuy(); }
     return;
   }
 
@@ -1814,6 +1855,8 @@ document.addEventListener("click", e => {
   if (a === "csize") { const slug = act.dataset.slug; const ml = Number(act.dataset.ml); if (BY[slug].available[ml]) { sel[slug] = ml; updateCard(slug); } return; }
   if (a === "cadd") { const slug = act.dataset.slug; addToCart(slug, selSize(BY[slug]), 1); return; }
   if (a === "pqty") { pick.qty = Math.min(20, Math.max(1, pick.qty + Number(act.dataset.d))); render(); return; }
+  if (a === "cbuy") { const slug = act.dataset.slug; buyNow(slug, selSize(BY[slug]), 1); return; }
+  if (a === "pbuy") { const slug = act.dataset.slug; buyNow(slug, selSize(BY[slug]), pick.qty); return; }
   if (a === "padd") { const slug = act.dataset.slug; addToCart(slug, selSize(BY[slug]), pick.qty); return; }
   if (a === "cqty") {
     const line = cart.find(l => l.key === act.dataset.key);
@@ -1860,7 +1903,7 @@ $("#sq").addEventListener("input", e => { searchQ = e.target.value; renderSearch
 
 document.addEventListener("keydown", e => {
   if (e.key !== "Escape") return;
-  if (!$("#cartOv").hidden) { cartStep = "cart"; orderDone = null; }
+  if (!$("#cartOv").hidden) { cartStep = "cart"; orderDone = null; endBuy(); }
   ["#menuOv", "#searchOv", "#filterOv", "#cartOv"].forEach(id => { if (!$(id).hidden) $(id).hidden = true; });
   sync();
 });
