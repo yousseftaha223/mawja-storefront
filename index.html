@@ -336,9 +336,9 @@ button{background:none;border:0;padding:0;cursor:pointer}
 .pc .rs{display:flex;width:100%;min-height:40px;padding:8px;font-size:13px}
 .pc .rs svg{width:17px;height:17px}
 .pp .rs{margin-top:16px}
-.qb{display:flex;align-items:center;justify-content:center;width:100%;min-height:36px;margin-top:8px;border:1px solid var(--sand);border-radius:4px;background:transparent;color:var(--sand);font-family:inherit;font-size:13px;font-weight:500;cursor:pointer;transition:background .2s,color .2s}
+.qb{display:flex;align-items:center;justify-content:center;width:100%;min-height:36px;margin-top:8px;border:1.5px solid currentColor;border-radius:4px;background:transparent;color:inherit;font-family:inherit;font-size:14px;font-weight:600;letter-spacing:.02em;cursor:pointer;transition:background .2s,color .2s}
 .qb:hover{background:var(--sand);color:var(--ocean)}
-.buyrow .btn.bn{flex:0 1 auto;min-width:130px;min-height:52px;font-size:14px}
+.buyrow .btn.bn{flex:0 1 auto;min-width:150px;min-height:52px;font-size:15px;font-weight:600;border:1.5px solid currentColor}
 .rs[hidden],.qb[hidden]{display:none!important}
 .pc .qb{min-height:40px}
 @media (max-width:640px){.pp .rs{display:flex;width:100%;min-height:48px}.buyrow .btn.bn{flex:1 1 100%;min-height:48px}}
@@ -449,6 +449,50 @@ select.field option{background:var(--ocean2);color:var(--sand)}
 .sec-light h2{color:var(--ocean)}
 .sec-light .pc h3{color:var(--ocean)}
 .sec-light .pc .wish{background:#fff}
+/* List pages (shop, offers, best, men, women, unisex, wishlist) use the same light background as the home page's bestsellers section. */
+.sec-light .qb{color:var(--teal)}
+.sec-light .qb:hover{background:var(--teal);color:#F5F1EA}
+.listpage{background:#F5F1EA;color:var(--ink)}
+.listpage .lhead h1{color:var(--ocean)}
+.listpage .lhead p,.listpage .lcount,.listpage .ctrl-title{color:rgba(23,43,50,.66)}
+.listpage .lbar{border-bottom-color:rgba(23,43,50,.14)}
+.listpage .chip{border-color:rgba(23,43,50,.22);color:var(--ink)}
+.listpage .chip[aria-pressed=true]{background:var(--ocean);color:#F5F1EA;border-color:var(--ocean)}
+.listpage .fbtn{border-color:rgba(23,43,50,.28);color:var(--ink)}
+.listpage .backbtn{border-color:rgba(23,43,50,.25);color:var(--ink)}
+.listpage .pc h3{color:var(--ocean)}
+.listpage .pc .im,.listpage .pc .wish{background:#fff}
+.listpage .pc .szc{border-color:rgba(23,43,50,.18)}
+.listpage .pc .szc:hover:not(:disabled){border-color:rgba(23,43,50,.5)}
+.listpage .pc .szc[aria-checked=true]{background:var(--ocean);color:#F5F1EA;border-color:var(--ocean)}
+.listpage .qb{color:var(--teal)}
+.listpage .qb:hover{background:var(--teal);color:#F5F1EA}
+/* Product pages: same light background as the home page and the list pages. */
+.ppage{background:#F5F1EA;color:var(--ink)}
+.ppage .pp h1{color:var(--ocean)}
+.ppage .pp .crumb,.ppage .pp .ref,.ppage .opt-label,.ppage .gal-note{color:rgba(23,43,50,.66)}
+.ppage .gal,.ppage .th{background:#fff}
+.ppage .th{border-color:rgba(23,43,50,.16);opacity:.75}
+.ppage .th[aria-pressed=true]{border-color:var(--teal);opacity:1}
+.ppage .szb{border-color:rgba(23,43,50,.22);color:var(--ink)}
+.ppage .szb:hover:not(:disabled){border-color:rgba(23,43,50,.55)}
+.ppage .szb[aria-checked=true]{background:var(--ocean);color:#F5F1EA;border-color:var(--ocean)}
+.ppage .qty{border-color:rgba(23,43,50,.22)}
+.ppage .qty button:hover{background:rgba(23,43,50,.07)}
+.ppage .buyrow .btn.bn{color:var(--teal);border-color:var(--teal)}
+.ppage .buyrow .btn.bn:hover{background:var(--teal);color:#F5F1EA}
+.ppage .acc,.ppage .acc details{border-color:rgba(23,43,50,.14)}
+.ppage .backbtn{border-color:rgba(23,43,50,.25);color:var(--ink)}
+.ppage .backbtn:hover,.ppage .backbtn:focus-visible{background:rgba(23,43,50,.07)}
+.ppage .link-u{color:var(--teal)}
+.ppage .soldout{color:#B3352A}
+.ppage .rs{border-color:#0E7A44;color:#0E7A44}
+.ppage .rs:hover{background:rgba(14,122,68,.1)}
+.ppage .related{color:var(--sand)}
+.ppage .related h2{color:var(--sand)}
+/* Darker WhatsApp green for the restock link on the light sections, same reason as the buttons. */
+.listpage .pc .rs,.sec-light .pc .rs{border-color:#0E7A44;color:#0E7A44}
+.listpage .pc .rs:hover,.sec-light .pc .rs:hover{background:rgba(14,122,68,.1)}
 .btn-dark{background:var(--ocean);color:var(--sand);border:1px solid var(--ocean)}
 .btn-dark:hover{background:var(--teal);border-color:var(--teal)}
 #reviews .vc{max-width:520px;margin:0 auto}
@@ -523,7 +567,8 @@ html body .hero2 .slogan p.ar-hl{display:block;width:100%;text-align:center}
 @media (min-width:900px){html body .hero2 .slogan{padding-top:30px}}
 html body .hero2 .ctas .offers-btn:first-child{font-family:'Jost',sans-serif;font-style:normal;font-weight:500;font-size:15px;letter-spacing:.22em;text-transform:uppercase;background:#F5F1EA}
 html body .cod-line{margin:12px auto 0;width:100%;max-width:none;font-family:var(--sans);font-style:normal;font-weight:400;font-size:12.5px;line-height:1.4;letter-spacing:.02em;color:#E7D5BB;opacity:.85;text-align:center}html body .cod-line.cod-cart{color:var(--lt-mute);opacity:1;margin:0 0 12px;text-align:start;font-size:13px}
-html body .hero2 .ctas .hero-line{width:auto;min-height:0;padding:6px 4px;border:0;background:none;box-shadow:none;border-radius:0;font-size:14px;font-weight:500;letter-spacing:.04em;color:#E7D5BB;opacity:.9;margin:2px auto 0}html body .hero2 .ctas .hero-line::after{content:'\2192';margin-inline-start:8px}html[dir=rtl] body .hero2 .ctas .hero-line::after{content:'\2190'}html body .hero2 .ctas .hero-line:hover{background:none;opacity:1}
+html body .hero2 .ctas .hero-line{width:auto;min-height:0;padding:6px 4px;border:0;background:none;box-shadow:none;border-radius:0;font-size:15px;font-weight:600;letter-spacing:.04em;color:#E7D5BB;opacity:.9;margin:2px auto 0}
+html[dir=ltr] body .hero2 .ctas .hero-line{letter-spacing:.12em}html body .hero2 .ctas .hero-line::after{content:'\2192';margin-inline-start:8px}html[dir=rtl] body .hero2 .ctas .hero-line::after{content:'\2190'}html body .hero2 .ctas .hero-line:hover{background:none;opacity:1}
 .fs-box{display:flex;flex-direction:column;align-items:center;gap:6px;margin:0 0 14px;text-align:center}.fs-pill{display:inline-block;padding:7px 18px;border:1px solid var(--teal);border-radius:999px;color:var(--sand);font-size:13px;font-weight:600;letter-spacing:.04em}.fs-box.on .fs-pill{background:var(--teal);color:#F5F1EA}.fs-note{font-size:12px;color:var(--lt-mute);line-height:1.4}
 </style>
 </head>
@@ -603,7 +648,7 @@ html body .hero2 .ctas .hero-line{width:auto;min-height:0;padding:6px 4px;border
 <main id="top"><div id="view"></div></main>
 <script>
 /* Hero shown as plain markup before the main script runs. One source: topHTML() is also used by renderHome(). */
-var HERO_T = {en: {"heroTitle": "Not just a perfume. It's a lifestyle.", "heroLede": "Remember yourself, a gift from MAWJA.", "heroCta": "Our collection", "heroCod": "Cash on delivery", "nowTitle": "Now's offers", "stripOffers": "Offers", "stripMen": "Men's", "stripWomen": "Women's", "stripUnisex": "Unisex", "stripBest": "Best sellers"}, ar: {"heroCod": "الدفع كاش عند الاستلام", "heroCta": "Our collection", "nowTitle": "العروض الحالية", "stripOffers": "العروض", "stripMen": "رجالي", "stripWomen": "نسائي", "stripUnisex": "للجنسين", "stripBest": "الأكثر مبيعاً"}};
+var HERO_T = {en: {"heroTitle": "Not just a perfume. It's a lifestyle.", "heroLede": "Remember yourself, a gift from MAWJA.", "heroCta": "Our collection", "heroCod": "Cash on delivery", "nowTitle": "Offers", "stripOffers": "Offers", "stripMen": "Men's", "stripWomen": "Women's", "stripUnisex": "Unisex", "stripBest": "Best sellers"}, ar: {"heroCod": "الدفع كاش عند الاستلام", "heroCta": "Our collection", "nowTitle": "العروض", "stripOffers": "العروض", "stripMen": "رجالي", "stripWomen": "نسائي", "stripUnisex": "للجنسين", "stripBest": "الأكثر مبيعاً"}};
 var HERO_BANNER = {image: "demo/fluffy.jpg", alt: "MAWJA Fluffy", href: "#shop"};
 var HERO_LABELS = ["10ml", "55ml", "35ml"];
 function heroEsc(x) { return String(x).replace(/[&<>"']/g, function (c) { return {"&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;", "'": "&#39;"}[c]; }); }
@@ -1209,6 +1254,7 @@ function renderList() {
   const list = listItems();
   const emptyMsg = view.name === "wishlist" && !wish.length ? t("emptyWish") : t("noResults");
   return `
+    <div class="listpage">
     ${backBtn("#")}
     <section class="lhead">
       <h1>${titles[view.name]}</h1>
@@ -1221,7 +1267,8 @@ function renderList() {
     </div>
     <section class="lgrid">
       ${list.length ? `<div class="pgrid">${list.map(card).join("")}</div>` : `<p class="empty">${emptyMsg}</p>`}
-    </section>`;
+    </section>
+    </div>`;
 }
 
 function renderProduct(slug) {
@@ -1254,6 +1301,7 @@ function renderProduct(slug) {
     </button>`;
   }).join("");
   return `
+  <div class="ppage">
   ${backBtn("#" + back)}
   <section class="pp">
     ${galHTML}
@@ -1285,7 +1333,8 @@ function renderProduct(slug) {
       <p style="margin-top:22px"><a class="link-u" href="#${back}">${t("back")}</a></p>
     </div>
   </section>
-  ${related.length ? `<section class="related"><div class="sec-in" style="max-width:1280px;margin:0 auto"><div class="sec-head"><h2>${t("related")}</h2></div><div class="pgrid">${related.map(card).join("")}</div></div></section>` : ""}`;
+  ${related.length ? `<section class="related"><div class="sec-in" style="max-width:1280px;margin:0 auto"><div class="sec-head"><h2>${t("related")}</h2></div><div class="pgrid">${related.map(card).join("")}</div></div></section>` : ""}
+  </div>`;
 }
 
 function render() {
