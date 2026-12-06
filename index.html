@@ -32,7 +32,7 @@
    Layout: winter marquee bar, Now's offers, deep-blue hero, ivory product grids,
    review videos, a story band, a sand band, and a footer. */
 :root{
-  --ocean:#062F43; --ocean2:#0A3E52; --ivory:#E7D5BB; --sand:#E7D5BB; --teal:#0C6F70; --ink:#172B32;
+  --ocean:#062F43; --ocean2:#0A3E52; --ivory:#E7D5BB; --sand:#E7D5BB; --teal:#0C6F70; --ink:#172B32; --soldout:#FF5C5C;
   --dk-mute:rgba(231,213,187,.74); --lt-mute:rgba(231,213,187,.72);
   --line-dk:rgba(231,213,187,.16); --line-lt:rgba(231,213,187,.18);
   --serif:"Cormorant Garamond","Noto Sans Arabic",Georgia,serif;
@@ -323,6 +323,12 @@ button{background:none;border:0;padding:0;cursor:pointer}
 .szc:hover:not(:disabled){border-color:var(--sand)}
 .szc[aria-checked=true]{background:var(--sand);color:var(--ocean);border-color:var(--sand)}
 .szc:disabled,.szb:disabled{opacity:.4;text-decoration:line-through;cursor:not-allowed}
+.soldout{color:var(--soldout);font-weight:600}
+.szb:disabled{opacity:1;text-decoration:none;border-color:rgba(231,213,187,.35)}
+.szb:disabled b{opacity:.45;text-decoration:line-through}
+.szb:disabled .soldout{font-size:15px}
+.pp .price b.soldout{font-size:24px;font-weight:600}
+.pc .pr .now.soldout{font-size:17px;font-weight:600}
 .pc .pr .now{font-size:18px;font-weight:600}
 .navclip{overflow-x:clip}
 body:not(.ready) .foot{visibility:hidden}
@@ -836,7 +842,7 @@ const I18N = {
     fShop: "Shop", policyLink: "Shipping & returns", policyNote: "Shipping & returns policy", fHelp: "Help", fContact: "Contact", footStatement: "Mawja is not just a perfume. It's a lifestyle.",
     ship: "Shipping policy (coming soon)", ret: "Return policy (coming soon)", priv: "Privacy policy (coming soon)", terms: "Terms and conditions (coming soon)",
     copy: "© 2026 Mawjafragrances. All Rights Reserved",
-    cur: "EGP", before: "before", now: "now", unavail: "Unavailable", contactUs: "Contact us", seeMore: "See more",
+    cur: "EGP", before: "before", now: "now", unavail: "sold out", contactUs: "Contact us", seeMore: "See more",
     nUnisex: "Unisex", catUnisex: "Unisex fragrances", fCat: "Category", fAll: "All",
     photos: "Photos", photoN: "Photo {n}", photosNote: "This fragrance has 2 photos. Tap a thumbnail or swipe the image to switch.",
     freeShipBtn: "Free shipping", freeShipIf: "(Free shipping if your order is {n} EGP or more)", freeShipOn: "(Free shipping applied to your order)", freeShipWord: "Free", freeShipLeft: "Add {n} EGP more for free shipping (orders of {m} EGP or more)",
@@ -884,7 +890,7 @@ const I18N = {
     fShop: "تسوق", policyLink: "الشحن والاسترجاع", policyNote: "سياسة الشحن والاسترجاع", fHelp: "مساعدة", fContact: "تواصل", footStatement: "افتكر نفسك بحاجة حلوة...", 
     ship: "سياسة الشحن (قريبًا)", ret: "سياسة الاسترجاع (قريبًا)", priv: "سياسة الخصوصية (قريبًا)", terms: "الشروط والأحكام (قريبًا)",
     copy: "© 2026 Mawjafragrances. جميع الحقوق محفوظة",
-    cur: "ج.م", before: "قبل", now: "بعد", unavail: "غير متاح", contactUs: "تواصل معنا", seeMore: "شوف المزيد",
+    cur: "ج.م", before: "قبل", now: "بعد", unavail: "sold out", contactUs: "تواصل معنا", seeMore: "شوف المزيد",
     nUnisex: "للجنسين", catUnisex: "عطور للجنسين", fCat: "الفئة", fAll: "الكل",
     photos: "الصور", photoN: "الصورة {n}", photosNote: "لهذا العطر صورتان. اضغط على الصورة المصغّرة أو اسحب الصورة للتبديل.",
     freeShipBtn: "شحن مجاني", freeShipIf: "(لو الأوردر {n} ج.م أو أكتر خد شحن مجاني)", freeShipOn: "(الشحن المجاني اتطبّق على طلبك)", freeShipWord: "مجاني", freeShipLeft: "ضيف {n} ج.م كمان وخد شحن مجاني (للأوردرات {m} ج.م أو أكتر)",
@@ -1028,7 +1034,7 @@ function card(p) {
     <h3>${esc(p.name)}</h3>
     <p class="ref">${esc(t("inspired", { x: p.ref }))}</p>
     <div class="szr" role="radiogroup" aria-label="${t("size")}">${sizeBtnsHTML(p)}</div>
-    <p class="pr" data-price="${p.slug}">${cur ? priceHTML(p, cur) : `<span class="now">${t("unavail")}</span>`}</p>
+    <p class="pr" data-price="${p.slug}">${cur ? priceHTML(p, cur) : `<span class="now soldout">${t("unavail")}</span>`}</p>
     <button class="qa" data-act="cadd" data-slug="${p.slug}" ${cur ? "" : "disabled"}>${t("addCart")}</button>
   </article>`;
 }
@@ -1040,7 +1046,7 @@ function updateCard(slug) {
   if (!card) return;
   card.querySelectorAll("[data-act='csize']").forEach(b => b.setAttribute("aria-checked", String(Number(b.dataset.ml) === cur)));
   const pr = card.querySelector("[data-price]");
-  pr.innerHTML = cur ? priceHTML(p, cur) : `<span class="now">${t("unavail")}</span>`;
+  pr.innerHTML = cur ? priceHTML(p, cur) : `<span class="now soldout">${t("unavail")}</span>`;
   pr.classList.remove("fade"); void pr.offsetWidth; pr.classList.add("fade");
   card.querySelector(".qa").disabled = !cur;
 }
@@ -1222,7 +1228,7 @@ function renderProduct(slug) {
   const szHTML = SIZES.map(s => {
     const ok = p.available[s];
     return `<button class="szb" role="radio" data-act="psize" data-ml="${s}" aria-checked="${s === cur}" ${ok ? "" : "disabled"}>
-      <b>${s} ml</b><span>${ok ? priceHTML(p, s) : t("unavail")}</span>
+      <b>${s} ml</b><span${ok ? "" : ' class="soldout"'}>${ok ? priceHTML(p, s) : t("unavail")}</span>
     </button>`;
   }).join("");
   return `
@@ -1235,7 +1241,7 @@ function renderProduct(slug) {
       <p class="ref">${esc(t("inspired", { x: p.ref }))}</p>
       <p class="price">${P
         ? `${P.before > P.now ? `<s>${money(P.before * pick.qty)}</s>` : ""}<b id="pPrice">${money(P.now * pick.qty)}</b>`
-        : `<b>${t("unavail")}</b>`}</p>
+        : `<b class="soldout">${t("unavail")}</b>`}</p>
       <div class="opt">
         <p class="opt-label">${t("size")}</p>
         <div class="szs" role="radiogroup" aria-label="${t("size")}">${szHTML}</div>
