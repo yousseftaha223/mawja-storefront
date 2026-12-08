@@ -509,7 +509,6 @@ select.field option{background:var(--ocean2);color:var(--sand)}
 .fab-ig{width:46px;height:46px}
 .fab-ig svg{width:24px;height:24px}
 .fab{transition:opacity .25s,transform .25s}
-.fab.fab-hide{opacity:0;transform:translateY(20px);pointer-events:none}
 @media (max-width:720px){.fab{inset-inline-end:10px;bottom:10px;gap:8px}.fab-wa{width:42px;height:42px}.fab-ig{width:36px;height:36px}.fab svg{width:20px;height:20px}.fab-ig svg{width:19px;height:19px}.fab a{opacity:.92}}
 [dir=rtl] .sec h2{line-height:1.3}
 #story h2{margin-bottom:10px}
@@ -2007,7 +2006,6 @@ function placeHeroLabels() {
     el.style.opacity = 1;
   });
 }
-(() => { let t = null; const f = () => document.querySelector(".fab"); addEventListener("scroll", () => { const e = f(); if (!e || innerWidth > 720) return; e.classList.add("fab-hide"); clearTimeout(t); t = setTimeout(() => e.classList.remove("fab-hide"), 900); }, { passive: true }); })();
 addEventListener("resize", placeHeroLabels);
 addEventListener("load", placeHeroLabels);
 document.addEventListener("load", e => { if (e.target.classList && e.target.classList.contains("macro")) placeHeroLabels(); }, true);
