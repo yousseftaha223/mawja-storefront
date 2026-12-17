@@ -1211,7 +1211,7 @@ function sizeBtnsHTML(p) {
   const open = anyAvail(p);   // a fully sold-out product keeps its chips locked
   return SIZES.map(s => {
     const ok = p.available[s];
-    return `<button class="szc${ok ? "" : " so"}" role="radio" data-act="csize" data-slug="${p.slug}" data-ml="${s}" aria-checked="${s === cur}"${ok ? "" : ' data-soldout="1"'} ${!ok && !open ? "disabled" : ""}>${s} ml${ok ? "" : `<i class="so-tag">${t("unavail")}</i>`}</button>`;
+    return `<button class="szc${ok ? "" : " so"}" role="radio" data-act="csize" data-slug="${p.slug}" data-ml="${s}" aria-checked="${s === cur}"${ok ? "" : ' data-soldout="1"'} ${!ok && !open ? "disabled" : ""}>${s} ml${ok || !open ? "" : `<i class="so-tag">${t("unavail")}</i>`}</button>`;
   }).join("");
 }
 function card(p) {
