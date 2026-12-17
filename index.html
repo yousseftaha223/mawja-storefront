@@ -327,6 +327,14 @@ button{background:none;border:0;padding:0;cursor:pointer}
 .szb:disabled{opacity:1;text-decoration:none;border-color:rgba(231,213,187,.35)}
 .szb:disabled b{opacity:.45;text-decoration:line-through}
 .szb:disabled .soldout{font-size:15px}
+/* A sold-out size stays on the shelf: visible, priced and selectable, with the badge on it. */
+.szc[data-soldout="1"],.szb[data-soldout="1"]{border-style:dashed}
+.so-tag{display:block;font-style:normal;font-size:8.5px;line-height:1;margin-top:3px;letter-spacing:.06em;text-transform:uppercase;color:var(--soldout);font-weight:600}
+.szb .so-tag{font-size:10px;letter-spacing:.08em;margin-top:4px}
+.szc[data-soldout="1"][aria-checked="true"] .so-tag,.szb[data-soldout="1"][aria-checked="true"] .so-tag{color:#FFC2C2}
+.so-note{margin-top:10px;font-size:13px;font-weight:500;color:var(--soldout)}
+.size-note{margin-top:10px;font-size:12.5px;color:var(--lt-mute)}
+.ppage .size-note{color:rgba(23,43,50,.6)}
 .pp .price b.soldout{font-size:24px;font-weight:600}
 .pc .pr .now.soldout{font-size:17px;font-weight:600}
 .pc .pr .now{font-size:18px;font-weight:600}
@@ -1016,7 +1024,7 @@ const I18N = {
     fShop: "Shop", policyLink: "Shipping & returns", policyNote: "Shipping & returns policy", fHelp: "Help", fContact: "Contact", footStatement: "Mawja is not just a perfume. It's a lifestyle.",
     ship: "Shipping policy (coming soon)", ret: "Return policy (coming soon)", priv: "Privacy policy (coming soon)", terms: "Terms and conditions (coming soon)",
     copy: "© 2026 Mawjafragrances. All Rights Reserved",
-    cur: "EGP", before: "before", now: "now", unavail: "sold out", buyNow: "Buy now", contactUs: "Contact us", seeMore: "See more",
+    cur: "EGP", before: "before", now: "now", unavail: "sold out", buyNow: "Buy now", contactUs: "Contact us", seeMore: "See more", sizeOut: "This size is out of stock for now. You can ask us about the restock on WhatsApp.", sizeLimited: "Available, but in limited sizes.",
     nUnisex: "Unisex", catUnisex: "Unisex fragrances", fCat: "Category", fAll: "All",
     photos: "Photos", photoN: "Photo {n}", photosNote: "This fragrance has 2 photos. Tap a thumbnail or swipe the image to switch.",
     freeShipBtn: "Free shipping", freeShipIf: "(Free shipping if your order is {n} EGP or more)", freeShipOn: "(Free shipping applied to your order)", freeShipWord: "Free", freeShipLeft: "Add {n} EGP more for free shipping (orders of {m} EGP or more)",
@@ -1064,7 +1072,7 @@ const I18N = {
     fShop: "تسوق", policyLink: "الشحن والاسترجاع", policyNote: "سياسة الشحن والاسترجاع", fHelp: "مساعدة", fContact: "تواصل", footStatement: "افتكر نفسك بحاجة حلوة...", 
     ship: "سياسة الشحن (قريبًا)", ret: "سياسة الاسترجاع (قريبًا)", priv: "سياسة الخصوصية (قريبًا)", terms: "الشروط والأحكام (قريبًا)",
     copy: "© 2026 Mawjafragrances. جميع الحقوق محفوظة",
-    cur: "ج.م", before: "قبل", now: "بعد", unavail: "sold out", buyNow: "اشتري الآن", contactUs: "تواصل معنا", seeMore: "شوف المزيد",
+    cur: "ج.م", before: "قبل", now: "بعد", unavail: "sold out", buyNow: "اشتري الآن", contactUs: "تواصل معنا", seeMore: "شوف المزيد", sizeOut: "المقاس ده خلص مؤقتًا. تقدر تسألنا عن ميعاد رجوعه على واتساب.", sizeLimited: "متاح ولكن بأحجام محددة",
     nUnisex: "للجنسين", catUnisex: "بيرفيومز للجنسين", fCat: "الفئة", fAll: "الكل",
     photos: "الصور", photoN: "الصورة {n}", photosNote: "لهذا البيرفيوم صورتان. اضغط على الصورة المصغّرة أو اسحب الصورة للتبديل.",
     freeShipBtn: "شحن مجاني", freeShipIf: "(لو الأوردر {n} ج.م أو أكتر خد شحن مجاني)", freeShipOn: "(الشحن المجاني اتطبّق على طلبك)", freeShipWord: "مجاني", freeShipLeft: "ضيف {n} ج.م كمان وخد شحن مجاني (للأوردرات {m} ج.م أو أكتر)",
@@ -1186,9 +1194,12 @@ function swapHTML(p, alt, w, h) {
 }
 // Selected size per product. Shared by the homepage card and the product page, so both stay in sync.
 const sel = {};
+// True while the product still has at least one size on sale. In that case a sold-out size stays
+// selectable (with its price and a sold-out badge) instead of vanishing from the row.
+const anyAvail = p => [10, 35, 55].some(s => p.available[s]);
 function selSize(p) {
   const want = sel[p.slug];
-  if (want && p.available[want]) return want;
+  if (want && p.prices[want] && (p.available[want] || anyAvail(p))) return want;
   return [10, 35, 55].find(s => p.available[s]) ?? null;
 }
 function priceHTML(p, ml) {
@@ -1197,14 +1208,16 @@ function priceHTML(p, ml) {
 }
 function sizeBtnsHTML(p) {
   const cur = selSize(p);
+  const open = anyAvail(p);   // a fully sold-out product keeps its chips locked
   return SIZES.map(s => {
     const ok = p.available[s];
-    return `<button class="szc" role="radio" data-act="csize" data-slug="${p.slug}" data-ml="${s}" aria-checked="${s === cur}" ${ok ? "" : "disabled"}>${s} ml</button>`;
+    return `<button class="szc${ok ? "" : " so"}" role="radio" data-act="csize" data-slug="${p.slug}" data-ml="${s}" aria-checked="${s === cur}"${ok ? "" : ' data-soldout="1"'} ${!ok && !open ? "disabled" : ""}>${s} ml${ok ? "" : `<i class="so-tag">${t("unavail")}</i>`}</button>`;
   }).join("");
 }
 function card(p) {
   const on = isWish(p.slug);
   const cur = selSize(p);
+  const canBuy = !!(cur && p.available[cur]);
   return `<article class="pc" data-card="${p.slug}">
     <a class="im" href="#product-${p.slug}" draggable="false" aria-label="${esc(p.name)}">
       ${swapHTML(p, `${p.name} — ${t("inspired", { x: p.ref })}`, 600, 600)}
@@ -1215,9 +1228,9 @@ function card(p) {
     <p class="ref">${esc(t("inspired", { x: p.ref }))}</p>
     <div class="szr" role="radiogroup" aria-label="${t("size")}">${sizeBtnsHTML(p)}</div>
     <p class="pr" data-price="${p.slug}">${cur ? priceHTML(p, cur) : `<span class="now soldout">${t("unavail")}</span>`}</p>
-    <button class="qa" data-act="cadd" data-slug="${p.slug}" ${cur ? "" : "disabled"}>${t("addCart")}</button>
-    <button class="qb" data-act="cbuy" data-slug="${p.slug}" ${cur ? "" : "hidden"}>${t("buyNow")}</button>
-    ${restockHTML(p, !!cur)}
+    <button class="qa" data-act="cadd" data-slug="${p.slug}" ${canBuy ? "" : "disabled"}>${t("addCart")}</button>
+    <button class="qb" data-act="cbuy" data-slug="${p.slug}" ${cur ? "" : "hidden"} ${canBuy ? "" : "disabled"}>${t("buyNow")}</button>
+    ${restockHTML(p, !!canBuy)}
   </article>`;
 }
 // Updates one card in place (no re-render), so the image swap state is kept.
@@ -1230,9 +1243,10 @@ function updateCard(slug) {
   const pr = card.querySelector("[data-price]");
   pr.innerHTML = cur ? priceHTML(p, cur) : `<span class="now soldout">${t("unavail")}</span>`;
   pr.classList.remove("fade"); void pr.offsetWidth; pr.classList.add("fade");
-  card.querySelector(".qa").disabled = !cur;
-  const qb = card.querySelector(".qb"); if (qb) qb.hidden = !cur;
-  const rs = card.querySelector(".rs"); if (rs) rs.hidden = !!cur;
+  const canBuy = !!(cur && p.available[cur]);
+  card.querySelector(".qa").disabled = !canBuy;
+  const qb = card.querySelector(".qb"); if (qb) { qb.hidden = !cur; qb.disabled = !canBuy; }
+  const rs = card.querySelector(".rs"); if (rs) rs.hidden = !!canBuy;
 }
 
 /* ---------- Review videos ---------- */
@@ -1394,6 +1408,7 @@ function renderProduct(slug) {
   const cur = selSize(p);
   if (_vcSlug !== slug) { _vcSlug = slug; track("ViewContent", { content_ids: [slug], content_name: p.name, content_type: "product", currency: "EGP", value: p.prices[cur] ? p.prices[cur].now : undefined }); }
   const P = cur ? p.prices[cur] : null;
+  const curOk = !!(cur && p.available[cur]);
   const related = PRODUCTS.filter(x => x.cat === p.cat && x.slug !== p.slug).slice(0, 4);
   const back = p.cat;
   const catName = { men: t("nMen"), women: t("nWomen"), unisex: t("nUnisex") }[p.cat];
@@ -1411,10 +1426,11 @@ function renderProduct(slug) {
         <p class="gal-note">${t("photosNote")}</p>
       </div>`
     : `<div class="gal">${swapHTML(p, altMain, 1000, 1000)}</div>`;
+  const open = anyAvail(p);
   const szHTML = SIZES.map(s => {
     const ok = p.available[s];
-    return `<button class="szb" role="radio" data-act="psize" data-ml="${s}" aria-checked="${s === cur}" ${ok ? "" : "disabled"}>
-      <b>${s} ml</b><span${ok ? "" : ' class="soldout"'}>${ok ? priceHTML(p, s) : t("unavail")}</span>
+    return `<button class="szb${ok ? "" : " so"}" role="radio" data-act="psize" data-ml="${s}" aria-checked="${s === cur}"${ok ? "" : ' data-soldout="1"'} ${!ok && !open ? "disabled" : ""}>
+      <b>${s} ml</b><span${ok || open ? "" : ' class="soldout"'}>${ok || open ? priceHTML(p, s) : t("unavail")}</span>${ok || !open ? "" : `<i class="so-tag">${t("unavail")}</i>`}
     </button>`;
   }).join("");
   return `
@@ -1429,10 +1445,12 @@ function renderProduct(slug) {
       <p class="price">${P
         ? `${P.before > P.now ? `<s>${money(P.before * pick.qty)}</s>` : ""}<b id="pPrice">${money(P.now * pick.qty)}</b>`
         : `<b class="soldout">${t("unavail")}</b>`}</p>
-      ${cur ? "" : restockHTML(p, false)}
+      ${curOk ? "" : restockHTML(p, false)}
       <div class="opt">
         <p class="opt-label">${t("size")}</p>
         <div class="szs" role="radiogroup" aria-label="${t("size")}">${szHTML}</div>
+        ${anyAvail(p) ? `<p class="size-note">${t("sizeLimited")}</p>` : ""}
+        ${cur && !curOk ? `<p class="so-note">${t("sizeOut")}</p>` : ""}
       </div>
       <div class="buyrow">
         <div class="qty" role="group" aria-label="${t("qty")}">
@@ -1440,8 +1458,8 @@ function renderProduct(slug) {
           <span aria-live="polite">${pick.qty}</span>
           <button data-act="pqty" data-d="1" aria-label="+">+</button>
         </div>
-        <button class="btn btn-teal" data-act="padd" data-slug="${p.slug}" ${cur ? "" : "disabled"}>${t("addCart")}</button>
-        ${cur ? `<button class="btn btn-line bn" data-act="pbuy" data-slug="${p.slug}">${t("buyNow")}</button>` : ""}
+        <button class="btn btn-teal" data-act="padd" data-slug="${p.slug}" ${curOk ? "" : "disabled"}>${t("addCart")}</button>
+        ${cur ? `<button class="btn btn-line bn" data-act="pbuy" data-slug="${p.slug}" ${curOk ? "" : "disabled"}>${t("buyNow")}</button>` : ""}
       </div>
       <div class="acc">
         ${notesTxt ? `<details><summary>${t("notes")}</summary><p style="white-space:pre-line">${esc(notesTxt)}</p></details>` : ""}
@@ -2017,13 +2035,13 @@ document.addEventListener("click", e => {
     render();
     return;
   }
-  if (a === "psize") { const p = BY[view.arg]; const ml = Number(act.dataset.ml); if (p && p.available[ml]) { sel[p.slug] = ml; render(); } return; }
-  if (a === "csize") { const slug = act.dataset.slug; const ml = Number(act.dataset.ml); if (BY[slug].available[ml]) { sel[slug] = ml; updateCard(slug); } return; }
-  if (a === "cadd") { const slug = act.dataset.slug; addToCart(slug, selSize(BY[slug]), 1); return; }
+  if (a === "psize") { const p = BY[view.arg]; const ml = Number(act.dataset.ml); if (p && (p.available[ml] || anyAvail(p))) { sel[p.slug] = ml; render(); } return; }
+  if (a === "csize") { const slug = act.dataset.slug; const ml = Number(act.dataset.ml); if (BY[slug].available[ml] || anyAvail(BY[slug])) { sel[slug] = ml; updateCard(slug); } return; }
+  if (a === "cadd") { const p = BY[act.dataset.slug]; const ml = selSize(p); if (ml && p.available[ml]) addToCart(p.slug, ml, 1); return; }
   if (a === "pqty") { pick.qty = Math.min(20, Math.max(1, pick.qty + Number(act.dataset.d))); render(); return; }
-  if (a === "cbuy") { const slug = act.dataset.slug; buyNow(slug, selSize(BY[slug]), 1); return; }
-  if (a === "pbuy") { const slug = act.dataset.slug; buyNow(slug, selSize(BY[slug]), pick.qty); return; }
-  if (a === "padd") { const slug = act.dataset.slug; addToCart(slug, selSize(BY[slug]), pick.qty); return; }
+  if (a === "cbuy") { const p = BY[act.dataset.slug]; const ml = selSize(p); if (ml && p.available[ml]) buyNow(p.slug, ml, 1); return; }
+  if (a === "pbuy") { const p = BY[view.arg]; const ml = selSize(p); if (ml && p.available[ml]) buyNow(p.slug, ml, pick.qty); return; }
+  if (a === "padd") { const p = BY[view.arg]; const ml = selSize(p); if (ml && p.available[ml]) addToCart(p.slug, ml, pick.qty); return; }
   if (a === "cqty") {
     const line = cart.find(l => l.key === act.dataset.key);
     if (line) line.qty = Math.min(20, line.qty + Number(act.dataset.d));
